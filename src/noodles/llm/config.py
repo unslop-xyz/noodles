@@ -1,9 +1,11 @@
 """LLM provider configuration and factory.
 
 Environment variables:
-    LLM_PROVIDER: Provider name (anthropic, openai, gemini, groq, huggingface). Default: anthropic
+    LLM_PROVIDER: Provider name (anthropic, openai, gemini, groq, huggingface, litellm).
+        Default: anthropic
     LLM_MODEL: Model name override. Default: provider-specific default
     LLM_BASE_URL: Base URL for OpenAI-compatible endpoints (openai, groq, huggingface)
+        or the API base for litellm
 """
 
 import os
@@ -14,10 +16,13 @@ from .anthropic import AnthropicProvider
 from .gemini import GeminiProvider
 from .groq import GroqProvider
 from .huggingface import HuggingFaceProvider
+from .litellm import LiteLLMProvider
 from .openai import OpenAIProvider
 from .provider import LLMProvider, RetryingProvider
 
-ProviderName = Literal["anthropic", "openai", "gemini", "groq", "huggingface"]
+ProviderName = Literal[
+    "anthropic", "openai", "gemini", "groq", "huggingface", "litellm"
+]
 
 DEFAULT_PROVIDER: ProviderName = "anthropic"
 
@@ -63,8 +68,17 @@ def get_provider(
         instance = GroqProvider(model=model_name, base_url=resolved_base_url)
     elif provider_name == "huggingface":
         instance = HuggingFaceProvider(model=model_name, base_url=resolved_base_url)
+    elif provider_name == "litellm":
+        instance = LiteLLMProvider(model=model_name, base_url=resolved_base_url)
     else:
-        valid_providers = ["anthropic", "openai", "gemini", "groq", "huggingface"]
+        valid_providers = [
+            "anthropic",
+            "openai",
+            "gemini",
+            "groq",
+            "huggingface",
+            "litellm",
+        ]
         raise ValueError(
             f"Unknown provider: {provider_name}. Valid providers: {valid_providers}"
         )
